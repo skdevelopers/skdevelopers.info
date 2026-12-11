@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-server
+.git
+.github
+.playwright-cli
+.aistudio
+*.log
+.env
+.env.*
+!.env.example
+bun.lock

@@ -27,6 +27,7 @@ import {
 import { buildWhatsAppUrl } from '../utils/engine';
 import { ProjectImageWithFallback } from './ProjectExplorer';
 import { ConsultationForm } from './ConsultationForm';
+import { OfficialUploadedBrandMark } from './BrandLogo';
 
 interface ViewNavProps {
   onNavigate: (path: string) => void;
@@ -206,6 +207,8 @@ export const FounderSpotlightSection: React.FC<
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left 7 Columns: Upwork-Ready Founder Narrative */}
           <div className="lg:col-span-7">
+            <OfficialUploadedBrandMark variant="sk-developers" className="mb-4" />
+
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
               <span>PRINCIPAL ARCHITECT &amp; FOUNDER</span>
               <span aria-hidden="true">·</span>
@@ -264,8 +267,8 @@ export const FounderSpotlightSection: React.FC<
                     02. Verifiable Live Ecosystem
                   </div>
                   <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Inspect real platforms we engineer and operate: skos.cloud (ERP), callify.pro
-                    (AI Voice), everestbuy.pk (Commerce), and drivenow.live / drivenow.pk.
+                    Inspect real platforms we engineer: skos.cloud (ERP &amp; Restaurant POS),
+                    gecim.io (Hybrid Ledger), drivenow.live (Mobility), and oneshopint.com.
                   </p>
                 </div>
                 <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
@@ -363,19 +366,44 @@ export const FounderSpotlightSection: React.FC<
                     href={dom.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 text-xs transition-colors"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 text-xs transition-colors min-w-0"
                   >
-                    <div>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono font-semibold text-slate-900 dark:text-white truncate">
                         {dom.domain}
-                      </span>
-                      <span className="mx-1.5 text-slate-400">·</span>
-                      <span className="text-slate-500 dark:text-slate-400">{dom.role}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {dom.role}
+                      </div>
                     </div>
                     <ExternalLink className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                   </a>
                 ))}
               </div>
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+              <div className="min-w-0">
+                <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  {SITE_SETTINGS.contact.salesHead.role}
+                </div>
+                <div className="font-semibold text-slate-900 dark:text-white truncate">
+                  {SITE_SETTINGS.contact.salesHead.name}
+                </div>
+              </div>
+              <a
+                href={buildWhatsAppUrl({
+                  recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                  recipientName: SITE_SETTINGS.contact.salesHead.name,
+                  subject: 'SK Business OS & Regional Sales Inquiry',
+                  pagePath: isStandalonePage ? '/founder' : '/',
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap shrink-0"
+              >
+                {SITE_SETTINGS.contact.salesHead.whatsappDisplay} ↗
+              </a>
             </div>
           </div>
         </div>
@@ -668,6 +696,10 @@ export const ProjectDetailView: React.FC<{
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7">
+              {project.slug === 'sk-restaurant-cloud' && (
+                <OfficialUploadedBrandMark variant="sk-pos" className="mb-4" />
+              )}
+
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
                 <span>STATUS: {project.status}</span>
                 <span aria-hidden="true">·</span>
@@ -692,10 +724,15 @@ export const ProjectDetailView: React.FC<{
                     href={project.publicWebsite}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors"
+                    title={project.publicWebsite}
+                    className="inline-flex items-center gap-2 max-w-full px-5 py-2.5 text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors"
                   >
-                    <span>Visit Public Domain ({project.publicWebsite.replace('https://', '')})</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="truncate">
+                      {project.slug === 'sk-restaurant-cloud'
+                        ? `Open Pilot Dashboard (${project.publicWebsite.replace('https://', '')})`
+                        : `Visit Public Domain (${project.publicWebsite.replace('https://', '')})`}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
                 )}
 
@@ -705,10 +742,11 @@ export const ProjectDetailView: React.FC<{
                     href={secUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-cyan-400 rounded-lg transition-colors"
+                    title={secUrl}
+                    className="inline-flex items-center gap-1.5 max-w-full px-4 py-2.5 text-xs font-mono text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-cyan-400 rounded-lg transition-colors"
                   >
-                    <span>{secUrl.replace('https://', '')}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="truncate">{secUrl.replace('https://', '')}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
                 ))}
 
@@ -721,9 +759,30 @@ export const ProjectDetailView: React.FC<{
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-cyan-400 rounded-lg transition-colors"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-cyan-500" />
-                  <span>Build a Similar System</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+                  <span>Architecture Inquiry (Salman)</span>
                 </a>
+
+                {project.slug === 'sk-restaurant-cloud' && (
+                  <a
+                    href={buildWhatsAppUrl({
+                      recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                      recipientName: SITE_SETTINGS.contact.salesHead.name,
+                      subject: 'SK Restaurant Cloud Pilot Demo & Onboarding',
+                      service: project.name,
+                      pagePath: `/projects/${project.slug}`,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border border-cyan-500/35 hover:bg-cyan-500/20 rounded-lg transition-colors"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Lahore Demo: {SITE_SETTINGS.contact.salesHead.name} (
+                      {SITE_SETTINGS.contact.salesHead.whatsappDisplay})
+                    </span>
+                  </a>
+                )}
               </div>
             </div>
 
@@ -769,6 +828,64 @@ export const ProjectDetailView: React.FC<{
                 ))}
               </ul>
             </div>
+
+            {project.workflowSteps && project.workflowSteps.length > 0 && (
+              <div className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
+                <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                  UNIFIED FLOOR-TO-LEDGER FLOW · ENGLISH + URDU
+                </div>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">
+                  6-Stage Restaurant Operational Sequence
+                </h2>
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {project.workflowSteps.map((step) => (
+                    <div
+                      key={step}
+                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] text-xs font-medium text-slate-800 dark:text-slate-200"
+                    >
+                      {step}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.pricingAnchors && project.pricingAnchors.length > 0 && (
+              <div className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
+                <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                  COMMERCIAL PACKAGING ANCHORS · CONTROLLED PILOT GOVERNANCE
+                </div>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-slate-900 dark:text-white">
+                  Approved Subscription Price Anchors (PKR)
+                </h2>
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {project.pricingAnchors.map((pkg) => (
+                    <div
+                      key={pkg.tier}
+                      className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display font-bold text-slate-900 dark:text-white">
+                          {pkg.tier}
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400 tabular-nums">
+                          {pkg.price}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {pkg.positioning}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Important Governance Note: These amounts are approved commercial price anchors,
+                  not an automated feature-entitlement matrix. Physical 58/80mm printer compatibility,
+                  Urdu receipts, offline recovery, QR ordering, split bills, and multi-branch rollout
+                  require site acceptance testing prior to activation.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-4 space-y-6">
@@ -780,6 +897,60 @@ export const ProjectDetailView: React.FC<{
                 {project.technologies.join(' · ')}
               </div>
             </div>
+
+            {project.slug === 'sk-restaurant-cloud' && (
+              <div className="p-6 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.04] dark:bg-[#0D141C] space-y-4">
+                <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                  PILOT ACCESS &amp; REGIONAL SALES DESK
+                </div>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900 dark:text-white">
+                      {SITE_SETTINGS.contact.salesHead.name}
+                    </div>
+                    <div className="text-slate-500 dark:text-slate-400">
+                      {SITE_SETTINGS.contact.salesHead.role}
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl({
+                        recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                        recipientName: SITE_SETTINGS.contact.salesHead.name,
+                        subject: 'SK Restaurant Cloud Pilot Demo',
+                        service: 'SK Business OS — Restaurant Cloud POS',
+                        pagePath: `/projects/${project.slug}`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1.5 font-mono font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>WhatsApp {SITE_SETTINGS.contact.salesHead.whatsappDisplay}</span>
+                    </a>
+                  </div>
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <div className="font-semibold text-slate-900 dark:text-white">
+                      {SITE_SETTINGS.founder.name}
+                    </div>
+                    <div className="text-slate-500 dark:text-slate-400">
+                      Founder &amp; SKOS Technical Owner
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl({
+                        subject: 'SKOS Technical / Custom Enterprise Escalation',
+                        service: project.name,
+                        pagePath: `/projects/${project.slug}`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1.5 font-mono font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>WhatsApp {SITE_SETTINGS.contact.whatsappDisplay}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14]">
               <div className="flex items-center gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
@@ -1024,13 +1195,15 @@ export const InsightsSection: React.FC<ViewNavProps & { isStandalonePage?: boole
   const visibleArticles = ARTICLES_REGISTRY.filter(
     (a) => showDrafts || a.publicationState === 'PUBLISHED'
   );
+  const totalArticleCount = ARTICLES_REGISTRY.length;
+  const draftArticleCount = ARTICLES_REGISTRY.filter((a) => a.publicationState === 'DRAFT').length;
 
   return (
     <section
       aria-label="Engineering Insights and Architectural Articles"
       className="py-16 lg:py-24 border-b border-slate-200 dark:border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
@@ -1054,13 +1227,17 @@ export const InsightsSection: React.FC<ViewNavProps & { isStandalonePage?: boole
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowDrafts((d) => !d)}
-            className="px-3.5 py-2 text-xs font-mono border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 hover:border-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {showDrafts ? 'Showing Published + Editorial Drafts (8)' : 'Show Editorial Drafts (+1)'}
-          </button>
+          {draftArticleCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDrafts((d) => !d)}
+              className="px-3.5 py-2 text-xs font-mono border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 hover:border-cyan-400 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {showDrafts
+                ? `Showing Published + Editorial Drafts (${totalArticleCount})`
+                : `Show Editorial Drafts (+${draftArticleCount})`}
+            </button>
+          )}
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1423,15 +1600,25 @@ docker compose up -d`}</code>
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                <span>Non-root process execution (`UID 1001`) with `read_only` root filesystem</span>
+                <span>
+                  Non-root process execution (<code className="font-mono">UID 1001</code>) with{' '}
+                  <code className="font-mono">read_only</code> root filesystem
+                </span>
               </div>
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                <span>Loopback-only port binding (`127.0.0.1:3080:3000`); port 3000 closed to WAN</span>
+                <span>
+                  Loopback-only port binding (<code className="font-mono">127.0.0.1:3080:3000</code>
+                  ); port 3000 closed to WAN
+                </span>
               </div>
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                <span>Live `/api/health`, `/sitemap.xml`, and `/robots.txt` endpoints verified</span>
+                <span>
+                  Live <code className="font-mono">/api/health</code>,{' '}
+                  <code className="font-mono">/sitemap.xml</code>, and{' '}
+                  <code className="font-mono">/robots.txt</code> endpoints verified
+                </span>
               </div>
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
@@ -1439,7 +1626,10 @@ docker compose up -d`}</code>
               </div>
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                <span>GitHub Actions CI workflow included in `.github/workflows/ci-deploy.yml`</span>
+                <span>
+                  GitHub Actions CI workflow included in{' '}
+                  <code className="font-mono">.github/workflows/ci-deploy.yml</code>
+                </span>
               </div>
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />

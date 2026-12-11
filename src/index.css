@@ -16,7 +16,7 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
-    word-spacing: 0.04em;
+    word-spacing: 0.06em;
   }
 
   code, pre, .font-mono, .tabular-nums {

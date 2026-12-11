@@ -63,29 +63,30 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)] bg-[size:4rem_4rem]"
       />
 
-      <div className="relative max-w-7xl mx-auto px-6 py-14 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-stretch">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-stretch">
           {/* Left Column: Core Proposition, Headline & Primary CTAs */}
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               {/* Unboxed editorial metadata line */}
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 mb-5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 mb-4 sm:mb-5">
                 <span>{SITE_SETTINGS.companyName}</span>
                 <span aria-hidden="true">·</span>
                 <span>Enterprise Software</span>
                 <span aria-hidden="true">·</span>
                 <span>AI Automation</span>
                 <span aria-hidden="true">·</span>
-                <span>Cloud Infrastructure</span>
+                <span>FinTech &amp; Cloud</span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] max-w-2xl">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] max-w-2xl">
                 Your Ambition. Engineered for Scale.
               </h1>
 
-              <p className="mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                We architect enterprise software, intelligent business platforms and AI-powered
-                systems built for the real world. Founded by Senior Software Architect{' '}
+              <p className="mt-5 sm:mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                We architect enterprise ERP platforms, hybrid blockchain ledgers, ride-hailing
+                dispatch systems, AI commerce, and Restaurant Cloud POS built for real-world scale.
+                Founded by Senior Software Architect{' '}
                 <strong className="font-semibold text-slate-900 dark:text-white">
                   Muhammad Salman Khalid
                 </strong>{' '}
@@ -93,7 +94,7 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
               </p>
 
               {/* Primary, Secondary, and Always-Available WhatsApp CTAs */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('/contact')}
@@ -127,31 +128,71 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
             </div>
 
             {/* Verified Ecosystem Domain Strip */}
-            <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/80">
+            <div className="mt-10 sm:mt-12 pt-7 sm:pt-8 border-t border-slate-200 dark:border-slate-800/80">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
                 Active SK Developers Ecosystem &amp; Engineered Platforms
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {SITE_SETTINGS.ecosystemDomains.slice(1).map((item) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {SITE_SETTINGS.ecosystemDomains
+                  .filter(
+                    (d) =>
+                      d.domain !== 'skdevelopers.info' &&
+                      d.domain !== 'drivenow.pk' &&
+                      d.domain !== 'sk-developers.skos.cloud/restaurant/dashboard'
+                  )
+                  .map((item) => (
+                    <a
+                      key={item.domain}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group block min-w-0 p-3 rounded-lg border border-slate-200 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0D1117] hover:border-cyan-500/50 transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 dark:group-hover:text-cyan-300 truncate">
+                          {item.domain === 'drivenow.live' ? 'drivenow.live · .pk' : item.domain}
+                        </span>
+                        <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 shrink-0" />
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {item.name} · {item.status}
+                      </p>
+                    </a>
+                  ))}
+              </div>
+
+              {/* Separate Dedicated Option: SK Business OS Controlled Pilot Restaurant Dashboard */}
+              {SITE_SETTINGS.ecosystemDomains
+                .filter((d) => d.domain === 'sk-developers.skos.cloud/restaurant/dashboard')
+                .map((pilot) => (
                   <a
-                    key={item.domain}
-                    href={item.url}
+                    key={pilot.domain}
+                    href={pilot.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block p-3 rounded-lg border border-slate-200 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0D1117] hover:border-cyan-500/50 transition-colors"
+                    className="group mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.04] dark:bg-[#0D141C] hover:border-cyan-400 transition-colors"
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 dark:group-hover:text-cyan-300 truncate">
-                        {item.domain}
-                      </span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-cyan-600 dark:text-cyan-400">
+                        <span>PILOT PROJECT</span>
+                        <span aria-hidden="true">·</span>
+                        <span>SK DEVELOPERS SK BUSINESS OS</span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                        <span className="font-display text-sm font-semibold text-slate-900 dark:text-white group-hover:text-cyan-400 transition-colors">
+                          {pilot.name}
+                        </span>
+                        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 break-all sm:truncate">
+                          {pilot.domain}
+                        </span>
+                      </div>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {item.name} · {item.status}
-                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-600 dark:text-cyan-400 whitespace-nowrap shrink-0">
+                      <span>Open Pilot Dashboard</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </span>
                   </a>
                 ))}
-              </div>
             </div>
           </div>
 
@@ -163,7 +204,7 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
           >
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h2 className="font-display text-sm font-semibold tracking-normal text-slate-900 dark:text-white">
                   The SK Intelligence Network
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -182,12 +223,12 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
 
             {/* Interactive Pseudo-3D Precision Monogram & Capability Constellation SVG */}
             <div
-              className="relative my-4 flex items-center justify-center min-h-[270px]"
+              className="relative my-3 sm:my-4 flex items-center justify-center min-h-[225px] sm:min-h-[270px]"
               data-testid="sk-intelligence-constellation"
             >
               <svg
                 viewBox="0 0 420 270"
-                className="w-full h-[270px] select-none"
+                className="w-full h-[225px] sm:h-[270px] select-none"
                 role="img"
                 aria-label="Interactive 3D constellation linking the SK monogram to six core engineering domains"
               >
@@ -242,23 +283,29 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
                   );
                 })}
 
-                {/* Center Precision SK Monogram Hub */}
-                <g transform="translate(178, 103)">
+                {/* Center Precision SK Monogram Hub matching SKLogo_e694a182.png */}
+                <g transform="translate(174, 107)">
                   <rect
-                    width="64"
-                    height="64"
+                    width="72"
+                    height="56"
                     rx="14"
                     className="fill-slate-900 dark:fill-[#111822] stroke-cyan-400/60"
                     strokeWidth="1.5"
                   />
-                  <path
-                    d="M28 16H17L12 23.5L17 31H26L29 35.5L25 42H13V48H28L35 37.5L30 30H20L18 27L20 22H28V16Z"
-                    fill="#F8FAFC"
-                  />
-                  <path
-                    d="M36 16V48H42V34.5L50 48H57L47.5 32L56.5 16H49.5L42 29.5V16H36Z"
-                    fill="#22D3EE"
-                  />
+                  <g transform="translate(8, 9) scale(0.51)">
+                    <path
+                      d="M61 12H24C14.5 12 8 17.5 8 25.5C8 33.5 14.5 38 24 38H34.5L54 52H68L42.5 33.5C39.5 31.3 36.2 30.5 32 30.5H23.5C19 30.5 16.5 28.5 16.5 25.2C16.5 22 19 20 23.5 20H61V12Z"
+                      fill="#F8FAFC"
+                    />
+                    <path
+                      d="M8 44H33.5C36.8 44 39.2 45 41.8 46.8L46.5 50.2L37.5 52H8V44Z"
+                      fill="#F8FAFC"
+                    />
+                    <path
+                      d="M102 12H88.5L63.5 31.8L88.5 52H102L76.5 31.8L102 12Z"
+                      fill="#22D3EE"
+                    />
+                  </g>
                 </g>
 
                 {/* Interactive Capability Nodes */}
@@ -415,10 +462,10 @@ export const IntelligenceHero: React.FC<IntelligenceHeroProps> = ({ onNavigate }
               <span>03. LIVE PRODUCT ECOSYSTEM</span>
             </div>
             <p className="mt-1.5 text-sm font-medium text-slate-900 dark:text-white">
-              skos.cloud · callify.pro · everestbuy.pk
+              skos.cloud · gecim.io · drivenow.live · oneshopint.com
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              We engineer our own commercial SaaS and retail platforms alongside client work.
+              We engineer our own commercial SaaS, FinTech, mobility, and commerce platforms.
             </p>
           </div>
 

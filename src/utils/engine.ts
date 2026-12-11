@@ -118,11 +118,13 @@ export function buildWhatsAppUrl(params: {
   subject?: string;
   summary?: string;
   pagePath?: string;
+  recipientNumber?: string;
+  recipientName?: string;
 }): string {
-  const base = `https://wa.me/${SITE_SETTINGS.contact.whatsappNumber}`;
-  const lines: string[] = [
-    'Assalam-o-Alaikum Salman / SK Developers Team,',
-  ];
+  const number = params.recipientNumber || SITE_SETTINGS.contact.whatsappNumber;
+  const base = `https://wa.me/${number}`;
+  const greetingName = params.recipientName || 'Salman / SK Developers Team';
+  const lines: string[] = [`Assalam-o-Alaikum ${greetingName},`];
   if (params.subject) {
     lines.push(`Inquiry: ${params.subject}`);
   }
@@ -228,8 +230,8 @@ export function matchBusinessSolution(input: SolutionExplorerInput): SolutionRec
         relevance: 'Pakistani e-commerce retail initiative validating catalog, COD, and fulfillment flows (everestbuy.pk).',
       },
       {
-        slug: 'sk-ai-commerce',
-        relevance: 'Multi-tenant commerce architecture powering scalable retail storefronts.',
+        slug: 'oneshopint',
+        relevance: 'Shopify + Amazon unified commerce ERP architecture powering scalable retail storefronts (oneshopint.com).',
       },
     ];
     primaryServiceSlug =
@@ -266,8 +268,8 @@ export function matchBusinessSolution(input: SolutionExplorerInput): SolutionRec
         relevance: 'Idempotent wallet and payment reconciliation architecture.',
       },
       {
-        slug: 'webrtc-realtime-comms',
-        relevance: 'Low-latency signaling and real-time state synchronization infrastructure.',
+        slug: 'callify-pro',
+        relevance: 'Low-latency WebRTC/SIP signaling and real-time driver/rider communications infrastructure.',
       },
     ];
     primaryServiceSlug = 'saas-development';
@@ -339,8 +341,8 @@ export function matchBusinessSolution(input: SolutionExplorerInput): SolutionRec
         relevance: 'Verified FastAPI OCR and structured document extraction workflows.',
       },
       {
-        slug: 'webrtc-realtime-comms',
-        relevance: 'Low-latency signaling and real-time presence synchronization.',
+        slug: 'skos-cloud',
+        relevance: 'Read-only AI operational analytics and automated CRM/ledger notifications over ERP data.',
       },
     ];
     primaryServiceSlug = 'ai-automation';
@@ -368,8 +370,8 @@ export function matchBusinessSolution(input: SolutionExplorerInput): SolutionRec
         relevance: 'Multi-tenant cloud ERP and business operating system (skos.cloud).',
       },
       {
-        slug: 'sk-ai-commerce',
-        relevance: 'Modular multi-tenant SaaS commerce architecture.',
+        slug: 'oneshopint',
+        relevance: 'Modular multi-tenant SaaS commerce and marketplace ERP architecture (oneshopint.com).',
       },
       {
         slug: 'callify-pro',
@@ -570,7 +572,7 @@ export interface RouteSeoMetadata {
 }
 
 export function resolveRouteMetadata(rawPath: string): RouteSeoMetadata {
-  const cleanPath = rawPath.split('?')[0].replace(/\/+$/, '') || '/';
+  const cleanPath = rawPath.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
   if (REDIRECT_MAP[cleanPath]) {
     const target = REDIRECT_MAP[cleanPath];

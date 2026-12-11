@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -39,6 +40,13 @@ async function startServer() {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
 
+  // Baseline security headers compatible with iframe previews & reverse proxies
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
   // www-to-apex canonical redirect in production when Host header is www.skdevelopers.info
   app.use((req, res, next) => {
     const host = req.headers.host || '';
@@ -77,6 +85,14 @@ async function startServer() {
       'unknown';
 
     const now = Date.now();
+    if (ipRateLimitMap.size > 500) {
+      for (const [ip, rec] of ipRateLimitMap.entries()) {
+        if (now - rec.windowStart >= 60_000) {
+          ipRateLimitMap.delete(ip);
+        }
+      }
+    }
+
     const rateRecord = ipRateLimitMap.get(clientIp);
     if (rateRecord && now - rateRecord.windowStart < 60_000) {
       if (rateRecord.count >= 10) {
@@ -214,16 +230,46 @@ ${xmlUrls}
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath, { index: false }));
+    const candidateRootDist = path.resolve(process.cwd(), 'dist');
+    const candidateRelativeDist = path.join(__dirname, 'dist');
+    const distPath = fs.existsSync(candidateRelativeDist)
+      ? candidateRelativeDist
+      : candidateRootDist;
+
+    app.use(
+      express.static(distPath, {
+        index: false,
+        maxAge: '7d',
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
+
+    app.use('/assets', (_req, res) => {
+      res.status(404).type('text/plain').send('Asset not found');
+    });
+
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`SK Developers server listening on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 startServer();

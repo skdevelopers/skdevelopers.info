@@ -11,17 +11,22 @@ import {
   ProjectFilterTag,
   ProjectRecord,
   PROJECTS_REGISTRY,
+  SITE_SETTINGS,
 } from '../data/registry';
-import { filterProjects } from '../utils/engine';
+import { buildWhatsAppUrl, filterProjects } from '../utils/engine';
+
+import { OfficialUploadedBrandMark } from './BrandLogo';
 
 const FILTER_TAGS: ProjectFilterTag[] = [
   'All',
   'Products',
-  'Client Engineering',
   'Enterprise',
-  'AI',
-  'Commerce',
   'FinTech',
+  'Mobility',
+  'Hospitality POS',
+  'Commerce',
+  'AI',
+  'Client Engineering',
   'R&D',
   'Concepts',
 ];
@@ -77,12 +82,12 @@ export const ProjectImageWithFallback: React.FC<{
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
       />
-      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-mono text-slate-200">
-        <span>{project.status}</span>
+      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs font-mono text-slate-200">
+        <span className="truncate">{project.status}</span>
         {project.publicWebsite && (
-          <span className="text-cyan-300">
+          <span className="text-cyan-300 truncate">
             {project.publicWebsite.replace('https://', '')}
           </span>
         )}
@@ -107,26 +112,28 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
     searchQuery
   );
 
+  const totalCount = PROJECTS_REGISTRY.length;
+  const hiddenDraftCount = PROJECTS_REGISTRY.filter((p) => !p.publicationApproved).length;
   const skosProject = PROJECTS_REGISTRY.find((p) => p.slug === 'skos-cloud');
 
   return (
     <section
       aria-label="SK Developers Project Ecosystem Explorer"
-      className="py-16 lg:py-24 border-b border-slate-200 dark:border-slate-800/80"
+      className="py-14 sm:py-16 lg:py-24 border-b border-slate-200 dark:border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-slate-200 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400">
               <span>PROJECT ECOSYSTEM</span>
               <span aria-hidden="true">·</span>
               <span>TRUTHFUL STATUS GOVERNANCE</span>
             </div>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
               Products, Client Engineering &amp; Strategic Concepts
             </h2>
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 max-w-3xl">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
               Every record in our portfolio is categorized by its verified engineering state:{' '}
               <span className="font-mono text-xs text-slate-800 dark:text-slate-200">
                 LIVE PRODUCT · ACTIVE DEVELOPMENT · VERIFIED DELIVERY · RESEARCH &amp; DEVELOPMENT · CONCEPT / PROPOSAL
@@ -136,29 +143,31 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           </div>
 
           {/* Client Confidentiality & Governance Mode Toggle */}
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setIncludeConfidential((prev) => !prev)}
-              aria-pressed={includeConfidential}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                includeConfidential
-                  ? 'bg-cyan-950/60 border-cyan-500/60 text-cyan-300'
-                  : 'bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'
-              }`}
-            >
-              {includeConfidential ? (
-                <Eye className="w-3.5 h-3.5 text-cyan-400" />
-              ) : (
-                <Lock className="w-3.5 h-3.5 text-slate-400" />
-              )}
-              <span>
-                {includeConfidential
-                  ? 'Showing Sanitized Client/R&D Records (12)'
-                  : 'Include Sanitized NDA / R&D Profiles (+3)'}
-              </span>
-            </button>
-          </div>
+          {hiddenDraftCount > 0 && (
+            <div className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setIncludeConfidential((prev) => !prev)}
+                aria-pressed={includeConfidential}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  includeConfidential
+                    ? 'bg-cyan-950/60 border-cyan-500/60 text-cyan-300'
+                    : 'bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'
+                }`}
+              >
+                {includeConfidential ? (
+                  <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5 text-slate-400" />
+                )}
+                <span>
+                  {includeConfidential
+                    ? `Showing All Public + Draft Records (${totalCount})`
+                    : `Include Governed R&D Drafts (+${hiddenDraftCount})`}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Featured Flagship Product Spotlight: SKOS Cloud */}
@@ -276,19 +285,17 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           </div>
         </div>
 
-        {/* Confidentiality Notice Banner when viewing NDA / Unapproved records */}
+        {/* Confidentiality Notice Banner when viewing R&D Drafts */}
         {includeConfidential && (
           <div className="mt-4 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-3">
             <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <strong className="font-semibold text-slate-900 dark:text-white">
-                Content Governance &amp; NDA Protection Active:
+                Content Governance &amp; Draft Transparency Active:
               </strong>{' '}
-              Displaying sanitized engineering profiles for active client engagements (
-              <span className="font-mono">DriveNow</span>, <span className="font-mono">GECIM</span>)
-              and R&amp;D drafts (<span className="font-mono">QMan</span>). Client contract terms,
-              proprietary schemas, wallet/financial mechanics, and internal screenshots remain
-              strictly withheld.
+              Displaying sanitized R&amp;D draft record (<span className="font-mono">QMan</span>)
+              alongside published platforms. Client contract terms, proprietary schemas, private
+              wallet keys, and confidential customer datasets remain strictly withheld.
             </div>
           </div>
         )}
@@ -348,6 +355,36 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {project.valueProposition}
                     </p>
+
+                    {project.slug === 'sk-restaurant-cloud' && (
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/70 space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <OfficialUploadedBrandMark variant="sk-pos" className="px-2.5 py-1.5" />
+                          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 text-right">
+                            6-Stage KOT Flow · PKR 5k–15k/mo
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                          <span className="truncate">
+                            Lahore Demos: {SITE_SETTINGS.contact.salesHead.name}
+                          </span>
+                          <a
+                            href={buildWhatsAppUrl({
+                              recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                              recipientName: SITE_SETTINGS.contact.salesHead.name,
+                              subject: 'SK Restaurant Cloud Pilot Demo',
+                              service: 'Hospitality POS & Restaurant Cloud ERP',
+                              pagePath: '/projects/sk-restaurant-cloud',
+                            })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-mono font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap shrink-0"
+                          >
+                            {SITE_SETTINGS.contact.salesHead.whatsappDisplay} ↗
+                          </a>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -357,27 +394,30 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                     {project.technologies.join(' · ')}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => onNavigate(`/projects/${project.slug}`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Learn More &amp; Architecture</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0 max-w-full">
                       {project.publicWebsite && (
                         <a
                           href={project.publicWebsite}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-cyan-400 whitespace-nowrap"
+                          title={project.publicWebsite}
+                          className="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-cyan-400 min-w-0 max-w-[190px]"
                           aria-label={`Open ${project.name} public website`}
                         >
-                          <span>{project.publicWebsite.replace('https://', '')}</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <span className="truncate">
+                            {project.publicWebsite.replace('https://', '')}
+                          </span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                       )}
                     </div>

@@ -141,27 +141,44 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <span className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
-            DIRECT ARCHITECTURAL CONSULTATION
+            DIRECT ARCHITECTURAL &amp; REGIONAL SALES CONSULTATION
           </span>
           <h3 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">
             Request a Technical Discovery &amp; Proposal
           </h3>
         </div>
-        <a
-          href={buildWhatsAppUrl({
-            service: formState.serviceRequired,
-            pagePath: sourcePage,
-          })}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/20 transition-colors whitespace-nowrap shrink-0"
-        >
-          <MessageSquare className="w-3.5 h-3.5" />
-          <span>WhatsApp {SITE_SETTINGS.contact.whatsappDisplay}</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={buildWhatsAppUrl({
+              service: formState.serviceRequired,
+              pagePath: sourcePage,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/20 transition-colors whitespace-nowrap shrink-0"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Salman · {SITE_SETTINGS.contact.whatsappDisplay}</span>
+          </a>
+          <a
+            href={buildWhatsAppUrl({
+              recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+              recipientName: SITE_SETTINGS.contact.salesHead.name,
+              subject: 'SK Business OS / Regional Sales Inquiry',
+              service: formState.serviceRequired,
+              pagePath: sourcePage,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:border-cyan-400 transition-colors whitespace-nowrap shrink-0"
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-cyan-500" />
+            <span>Riaz (Lahore) · {SITE_SETTINGS.contact.salesHead.whatsappDisplay}</span>
+          </a>
+        </div>
       </div>
 
       {latestSubmission && (
@@ -194,7 +211,22 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors"
                 >
-                  <span>Open Prefilled WhatsApp Brief</span>
+                  <span>WhatsApp Architecture Lead (Salman)</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={buildWhatsAppUrl({
+                    recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                    recipientName: SITE_SETTINGS.contact.salesHead.name,
+                    subject: `Consultation [${latestSubmission.referenceId}] — ${latestSubmission.company}`,
+                    service: latestSubmission.serviceRequired,
+                    pagePath: sourcePage,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-cyan-400 rounded-lg transition-colors"
+                >
+                  <span>WhatsApp Lahore Sales (Riaz)</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <button
@@ -338,7 +370,7 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-end">
           <div>
             <label
               htmlFor="consult-service"
@@ -465,9 +497,12 @@ export const ConsultationForm: React.FC<ConsultationFormProps> = ({
         </div>
 
         <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-cyan-500 shrink-0" />
-            <span>Reviewed directly by Muhammad Salman Khalid · Zero third-party lead brokers</span>
+          <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 max-w-lg">
+            <ShieldCheck className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
+            <span>
+              Architecture reviewed by Muhammad Salman Khalid · Lahore regional &amp; SKOS demos
+              with {SITE_SETTINGS.contact.salesHead.name}
+            </span>
           </div>
 
           <button

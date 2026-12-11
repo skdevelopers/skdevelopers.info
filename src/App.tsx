@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Menu, MessageSquare, Moon, Sun, X } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { IntelligenceHero } from './components/IntelligenceHero';
+import { ErpInvariantsSection } from './components/ErpInvariantsSection';
 import { ProjectExplorer } from './components/ProjectExplorer';
 import { SolutionExplorer } from './components/SolutionExplorer';
 import { ConsultationForm } from './components/ConsultationForm';
@@ -87,14 +88,29 @@ export default function App() {
   }, [currentPath]);
 
   const navigate = (rawTargetPath: string) => {
-    const resolved = resolveRouteMetadata(rawTargetPath);
-    const finalPath = resolved.redirectTo || rawTargetPath;
-    if (finalPath !== currentPath) {
-      window.history.pushState({}, '', finalPath);
-      setCurrentPath(finalPath);
+    const [pathPart, hashPart] = rawTargetPath.split('#');
+    const resolved = resolveRouteMetadata(pathPart || '/');
+    const finalTarget = resolved.redirectTo || rawTargetPath;
+    const [finalPathOnly, finalHash] = finalTarget.split('#');
+    const cleanTarget = finalPathOnly || '/';
+    const targetHash = finalHash || hashPart || '';
+
+    if (cleanTarget !== currentPath) {
+      window.history.pushState({}, '', cleanTarget);
+      setCurrentPath(cleanTarget);
     }
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (targetHash) {
+      window.setTimeout(() => {
+        const el = document.getElementById(targetHash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleSelectBlueprintForConsultation = (brief: string, serviceTitle: string) => {
@@ -107,13 +123,14 @@ export default function App() {
     navigate(path);
   };
 
-  const cleanPath = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
+  const cleanPath = currentPath.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
   const renderMainRoute = () => {
     if (cleanPath === '/') {
       return (
         <>
           <IntelligenceHero onNavigate={navigate} />
+          <ErpInvariantsSection onNavigate={navigate} />
           <ProjectExplorer onNavigate={navigate} showSpotlight={true} />
           <SolutionExplorer
             onNavigate={navigate}
@@ -309,19 +326,51 @@ export default function App() {
                   production cloud migration, we provide honest architectural guidance.
                 </p>
 
-                <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-4">
+                <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-5">
                   <div>
-                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                      Official Business WhatsApp
+                    <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                      01. FOUNDER &amp; PRINCIPAL ARCHITECT
                     </div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                      {SITE_SETTINGS.founder.name}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      Enterprise ERP, Custom SaaS, AI Systems, FinTech &amp; Cloud Infrastructure
+                    </p>
                     <a
                       href={SITE_SETTINGS.contact.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-2 font-mono text-base font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                      className="mt-2 inline-flex items-center gap-2 font-mono text-sm font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
                     >
                       <MessageSquare className="w-4 h-4" />
-                      <span>{SITE_SETTINGS.contact.whatsappDisplay}</span>
+                      <span>WhatsApp {SITE_SETTINGS.contact.whatsappDisplay}</span>
+                    </a>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                      02. {SITE_SETTINGS.contact.salesHead.role.toUpperCase()}
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                      {SITE_SETTINGS.contact.salesHead.name}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      {SITE_SETTINGS.contact.salesHead.focus}
+                    </p>
+                    <a
+                      href={buildWhatsAppUrl({
+                        recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                        recipientName: SITE_SETTINGS.contact.salesHead.name,
+                        subject: 'SK Business OS / Lahore Regional Inquiry',
+                        pagePath: '/contact',
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-2 font-mono text-sm font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>WhatsApp {SITE_SETTINGS.contact.salesHead.whatsappDisplay}</span>
                     </a>
                   </div>
 
@@ -329,18 +378,24 @@ export default function App() {
                     <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       Canonical Web &amp; Product Ecosystem
                     </div>
-                    <div className="mt-2 space-y-1.5 text-xs font-mono">
+                    <div className="mt-2.5 space-y-2.5 text-xs font-mono">
                       {SITE_SETTINGS.ecosystemDomains.map((d) => (
-                        <div key={d.domain} className="flex items-center justify-between">
+                        <div
+                          key={d.domain}
+                          className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+                        >
                           <a
                             href={d.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-slate-800 dark:text-slate-200 hover:text-cyan-400"
+                            title={d.url}
+                            className="text-slate-800 dark:text-slate-200 hover:text-cyan-400 break-words max-w-full"
                           >
                             {d.domain}
                           </a>
-                          <span className="text-slate-500">{d.status}</span>
+                          <span className="text-[11px] text-slate-500 whitespace-nowrap shrink-0">
+                            {d.status}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -391,10 +446,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#090B0E] dark:text-slate-100">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#090B0E] dark:text-slate-100">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090B0E]">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Single clean Brand element */}
           <a
             href="/"
@@ -492,6 +547,13 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => navigate('/#engineering-prime')}
+                className="text-left py-2 text-cyan-600 dark:text-cyan-400 font-semibold"
+              >
+                ERP Invariants
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('/projects')}
                 className="text-left py-2 text-slate-700 dark:text-slate-200"
               >
@@ -540,19 +602,29 @@ export default function App() {
                 Insights
               </button>
             </div>
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <a
-                href={SITE_SETTINGS.contact.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-mono text-cyan-500"
-              >
-                WhatsApp: {SITE_SETTINGS.contact.whatsappDisplay}
-              </a>
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-1 text-xs font-mono">
+                <a
+                  href={SITE_SETTINGS.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-500"
+                >
+                  Salman: {SITE_SETTINGS.contact.whatsappDisplay}
+                </a>
+                <a
+                  href={SITE_SETTINGS.contact.salesHead.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-500 dark:text-slate-400 hover:text-cyan-400"
+                >
+                  Riaz (Lahore): {SITE_SETTINGS.contact.salesHead.whatsappDisplay}
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => navigate('/contact')}
-                className="px-4 py-2 text-xs font-semibold text-slate-950 bg-cyan-400 rounded-lg"
+                className="px-4 py-2 text-xs font-semibold text-slate-950 bg-cyan-400 rounded-lg shrink-0"
               >
                 Request Consultation
               </button>
@@ -576,9 +648,13 @@ export default function App() {
                 <strong className="text-slate-900 dark:text-slate-200">
                   {SITE_SETTINGS.founder.name}
                 </strong>{' '}
-                (Senior Software Architect &amp; AI/DevOps Engineer).
+                (Senior Software Architect &amp; AI/DevOps Engineer). Regional Sales (Lahore):{' '}
+                <strong className="text-slate-900 dark:text-slate-200">
+                  {SITE_SETTINGS.contact.salesHead.name}
+                </strong>
+                .
               </p>
-              <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="pt-1 flex flex-wrap items-center gap-2.5">
                 <a
                   href={buildWhatsAppUrl({
                     subject: 'General Inquiry from skdevelopers.info Footer',
@@ -586,10 +662,25 @@ export default function App() {
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono font-medium text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/10 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-medium text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 rounded-lg hover:bg-cyan-500/10 transition-colors"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>WhatsApp {SITE_SETTINGS.contact.whatsappDisplay}</span>
+                  <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                  <span>Salman · {SITE_SETTINGS.contact.whatsappDisplay}</span>
+                </a>
+
+                <a
+                  href={buildWhatsAppUrl({
+                    recipientNumber: SITE_SETTINGS.contact.salesHead.whatsappNumber,
+                    recipientName: SITE_SETTINGS.contact.salesHead.name,
+                    subject: 'Lahore Sales & SK Business OS Demo Inquiry',
+                    pagePath: cleanPath,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-lg hover:border-cyan-400 transition-colors"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+                  <span>Riaz (Lahore) · {SITE_SETTINGS.contact.salesHead.whatsappDisplay}</span>
                 </a>
 
                 <button
@@ -672,20 +763,21 @@ export default function App() {
             </div>
 
             {/* Ecosystem Platforms */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 min-w-0">
               <h2 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-white mb-3">
                 SK Developers Ecosystem
               </h2>
               <ul className="space-y-2.5 text-xs">
                 {SITE_SETTINGS.ecosystemDomains.map((dom) => (
-                  <li key={dom.domain}>
+                  <li key={dom.domain} className="min-w-0">
                     <a
                       href={dom.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-between text-slate-600 dark:text-slate-400 hover:text-cyan-400 transition-colors"
+                      title={`${dom.domain} — ${dom.name}`}
+                      className="group flex items-center justify-between gap-2 text-slate-600 dark:text-slate-400 hover:text-cyan-400 transition-colors min-w-0"
                     >
-                      <span>
+                      <span className="truncate min-w-0">
                         <strong className="font-mono text-slate-900 dark:text-slate-200 group-hover:text-cyan-400">
                           {dom.domain}
                         </strong>{' '}
